@@ -11,6 +11,7 @@ uv run cli.py
 ```
 
 Features:
+
 - Interactive example set selection
 - Visual configuration with preset selection
 - Live optimization progress
@@ -50,6 +51,7 @@ uv run python infer.py --program optimized_program.json --schema event --batch i
 Available sets: `contact_details`, `event`, or add your own in `./examples/`
 
 Requirements:
+
 - Schema file: `./schemas/<name>.json`
 - Example TOML files: `./examples/<name>/*.toml`
 
@@ -57,11 +59,11 @@ Requirements:
 
 ### Presets
 
-| Preset       | Auto Mode | Reflection | Eval | Use Case        |
-| ------------ | --------- | ---------- | ---- | --------------- |
-| **fast**     | light     | 2          | 3    | Development     |
-| **balanced** | light     | 3          | 4    | General use     |
-| **thorough** | medium    | 5          | 6    | Production      |
+| Preset       | Auto Mode | Reflection | Eval | Use Case    |
+| ------------ | --------- | ---------- | ---- | ----------- |
+| **fast**     | light     | 2          | 3    | Development |
+| **balanced** | light     | 3          | 4    | General use |
+| **thorough** | medium    | 5          | 6    | Production  |
 
 ### Key Parameters
 
@@ -106,12 +108,14 @@ uv run python -m unittest discover tests
 ## Scoring Metric
 
 Precision/recall-based F-beta metric with the following components:
+
 - **Base parse score**: 0.2 (valid JSON)
 - **Base schema score**: 0.2 (passes schema validation)
 - **Field quality**: 0.5 weight (F1.5 score of correct fields)
 - **Coverage bonus**: 0.1 weight (recall of expected fields)
 
 Scoring examples:
+
 - **0.0**: JSON parse failure
 - **0.16**: Schema validation failed (base parse × 0.8 penalty)
 - **0.4**: Valid JSON matching schema (no fields matched)
@@ -131,13 +135,14 @@ uv add <package-name>
 ## Troubleshooting
 
 Verify models are running:
+
 ```bash
 curl http://genaihulk:8080/v1/models     # Teacher
 curl http://localhost:1234/v1/models     # Student
 ```
 
 Check example files:
+
 ```bash
 ls ./examples/ ./schemas/
 ```
-# xtr-py

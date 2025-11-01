@@ -1,0 +1,19 @@
+[project]
+name = "xtr-py"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "dspy-ai>=3.0.3",
+    "jsonschema>=4.25.1",
+    "mlflow>=3.5.1",
+    "python-dotenv>=1.1.1",
+    "rich>=14.2.0",
+    "textual>=6.4.0",
+    "toml>=0.10.2",
+]
+
+[project.scripts]
+gepa = "gepa_cli:main"
+gepa-tui = "gepa_tui:main"
