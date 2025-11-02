@@ -37,7 +37,7 @@ Test compiled GEPA programs on new inputs:
 uv run python infer.py --program results/path/to/optimized_program.json --schema event --text "Meeting tomorrow at 10am"
 
 # Single example file
-uv run python infer.py --program optimized_program.json --schema event --example examples/event/conference.toml
+uv run python infer.py --program optimized_program.json --schema event --example examples/event/conference.json
 
 # Test example set (with accuracy metrics)
 uv run python infer.py --program optimized_program.json --schema event --example-set event
@@ -53,7 +53,7 @@ Available sets: `contact_details`, `event`, or add your own in `./examples/`
 Requirements:
 
 - Schema file: `./schemas/<name>.json`
-- Example TOML files: `./examples/<name>/*.toml`
+- Example JSON files: `./examples/<name>/*.json`
 
 ## Configuration
 

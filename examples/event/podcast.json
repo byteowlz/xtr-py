@@ -1,0 +1,34 @@
+{
+  "input_text": "OUTATIME – der Zukunftspodcast\n\nMittwoch, 11. November 2025, 18.00 Uhr\nIoT Xperience Center, Zukunftsmeile 2\nPaderborn\n\nEine Zeitreise durch die Geschichte der Zukunft: Wie haben sich Menschen in den letzten Jahrzehnten die Zukunft vorgestellt? Was ist davon eingetreten – und was nicht? Und was können wir daraus für unsere Zukunft lernen?\n\nIn unserem neuen Podcast »OUTATIME« beschäftigen wir uns mit den Megatrends und wichtigsten Entwicklungen unserer Zeit: von Künstlicher Intelligenz über Mobilität der Zukunft bis hin zu neuen Formen des Zusammenlebens.\n\nBeim OUTATIME – Live Event erwarten Sie:\n- Ein spannender Gedankenausflug in die (un)möglichen Zukünfte\n- Live-Aufzeichnung einer neuen Folge mit Publikumsbeteiligung\n- Q&A-Runde mit den Hosts\n- Networking bei Snacks und Getränken\n- Exklusiver Einblick in die nächste Folge\n\nEintritt frei!\n\nKontakt:\nKristina Harder\nFraunhofer-Institut für Entwurfstechnik Mechatronik IEM\nTelefon +49 5251 5465-1115\nkristina.harder@iem.fraunhofer.de\n\nAnmeldung erforderlich. Begrenzte Platzanzahl.\nBringen Sie Ihre Podcast-App mit, um zu hören und zu abonnieren!",
+  "expected_json": {
+    "event_name": "OUTATIME – der Zukunftspodcast",
+    "event_type": "social",
+    "date_time": {
+      "start_date": "2025-11-11",
+      "start_time": "06:00 PM",
+      "end_time": "",
+      "timezone": "",
+      "all_day": false
+    },
+    "location": {
+      "type": "physical",
+      "venue_name": "IoT Xperience Center",
+      "address": "Zukunftsmeile 2",
+      "room": "",
+      "virtual_link": "",
+      "meeting_id": "",
+      "dial_in": ""
+    },
+    "organizer": {
+      "name": "Kristina Harder",
+      "email": "kristina.harder@iem.fraunhofer.de",
+      "phone": "+49 5251 5465-1115",
+      "organization": "Fraunhofer-Institut für Entwurfstechnik Mechatronik IEM"
+    },
+    "description": "A live podcast event featuring a journey through the history and future of computing technologies. The session includes a thought experiment, live recording with audience participation, Q&A, networking, and a sneak peek of the next episode. The event is free and hosted by Fraunhofer IEM in Paderborn.",
+    "tags": ["podcast", "future", "technology", "science", "outatime"],
+    "special_instructions": "Free entry. Limited seating available. Bring your podcast app to listen and subscribe.",
+    "attendees": [],
+    "agenda": []
+  }
+}

@@ -12,7 +12,6 @@ from datetime import datetime
 from pathlib import Path
 
 import dspy
-import toml
 from dspy.evaluate import Evaluate
 from dspy.teleprompt import GEPA
 from rich.console import Console
@@ -128,10 +127,10 @@ def get_available_example_sets():
     example_sets = []
     for item in EXAMPLES_DIR.iterdir():
         if item.is_dir():
-            toml_files = list(item.glob("*.toml"))
-            if toml_files:
+            json_files = list(item.glob("*.json"))
+            if json_files:
                 example_sets.append(
-                    {"name": item.name, "path": item, "count": len(toml_files)}
+                    {"name": item.name, "path": item, "count": len(json_files)}
                 )
 
     return sorted(example_sets, key=lambda x: x["name"])
@@ -156,7 +155,7 @@ def display_example_sets(example_sets):
 
 
 def load_examples(example_set_name):
-    """Load training examples from TOML files for a given example set."""
+    """Load training examples from JSON files for a given example set."""
     schema_path = SCHEMAS_DIR / f"{example_set_name}.json"
     examples_path = EXAMPLES_DIR / example_set_name
 
@@ -174,20 +173,25 @@ def load_examples(example_set_name):
     schema_str = json.dumps(schema)
 
     examples = []
-    for toml_file in sorted(examples_path.glob("*.toml")):
-        data = toml.load(toml_file)
+    for json_file in sorted(examples_path.glob("*.json")):
+        data = json.loads(json_file.read_text())
 
         if "expected_json" not in data:
             console.print(
-                f"[yellow]Warning: Skipping {toml_file.name} (missing expected_json)[/yellow]"
+                f"[yellow]Warning: Skipping {json_file.name} (missing expected_json)[/yellow]"
             )
             continue
+
+        # expected_json can be either a dict or a JSON string in the file
+        expected_json = data["expected_json"]
+        if isinstance(expected_json, dict):
+            expected_json = json.dumps(expected_json)
 
         example = dspy.Example(
             schema=schema_str,
             input_text=data["input_text"],
             additional_context="Extract details from the input. Only extract fields you can confidently identify from the input.",
-            expected_json=data["expected_json"],
+            expected_json=expected_json,
         ).with_inputs("schema", "input_text", "additional_context")
 
         examples.append(example)
@@ -739,7 +743,7 @@ def run_gepa(
 def main():
     """Main CLI entry point."""
     parser = argparse.ArgumentParser(
-        description="GEPA CLI v3 - Precision-focused extraction with full logging"
+        description="DSPy GEPA CLI - Precision-focused extraction with full logging"
     )
     parser.add_argument(
         "--example-set", "-e", type=str, help="Example set name (non-interactive mode)"
@@ -798,9 +802,7 @@ def main():
     example_sets = get_available_example_sets()
 
     if not example_sets:
-        console.print(
-            f"[red]No example sets found in {EXAMPLES_DIR}[/red]"
-        )
+        console.print(f"[red]No example sets found in {EXAMPLES_DIR}[/red]")
         console.print(
             "[yellow]Tip: Set XTR_EXAMPLES_DIR in .env to use a custom location[/yellow]"
         )
@@ -841,9 +843,8 @@ def main():
 
     console.print(
         Panel.fit(
-            "[bold cyan]GEPA CLI v3[/bold cyan]\n"
+            "[bold cyan]DSPy GEPA CLI[/bold cyan]\n"
             "Precision-focused extraction with full logging\n"
-            "[yellow]Better missing fields than wrong ones![/yellow]\n"
             "[dim]Results saved to dated subdirectories + optional MLflow[/dim]",
             border_style="cyan",
         )

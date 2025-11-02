@@ -11,9 +11,13 @@ dependencies = [
     "python-dotenv>=1.1.1",
     "rich>=14.2.0",
     "textual>=6.4.0",
-    "toml>=0.10.2",
 ]
 
 [project.scripts]
 gepa = "gepa_cli:main"
 gepa-tui = "gepa_tui:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.2",
+]

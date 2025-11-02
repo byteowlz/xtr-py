@@ -21,7 +21,7 @@ echo "================================================"
 uv run python infer.py \
   --program "$PROGRAM" \
   --schema contact_details \
-  --example examples/contact_details/business_card_1.toml
+  --example examples/contact_details/business_card_1.json
 
 echo ""
 echo "================================================"

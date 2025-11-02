@@ -9,8 +9,8 @@ Usage:
     # Test with piped input
     echo "Meeting tomorrow at 2pm" | uv run python infer.py --program path/to/optimized_program.json --schema event
     
-    # Test with an example TOML file
-    uv run python infer.py --program path/to/optimized_program.json --schema event --example examples/event/conference.toml
+    # Test with an example JSON file
+    uv run python infer.py --program path/to/optimized_program.json --schema event --example examples/event/conference.json
     
     # Test with all examples from a set
     uv run python infer.py --program path/to/optimized_program.json --schema event --example-set event
@@ -29,7 +29,6 @@ import sys
 from pathlib import Path
 
 import dspy
-import toml
 from rich.console import Console
 from rich.panel import Panel
 from rich.syntax import Syntax
@@ -164,23 +163,28 @@ def run_inference(program, schema_str, input_text, additional_context="", expect
         }
 
 
-def load_example_toml(example_path):
-    """Load example from TOML file."""
+def load_example_json(example_path):
+    """Load example from JSON file."""
     example_path = Path(example_path)
     
     if not example_path.exists():
         console.print(f"[red]Error: Example file not found at {example_path}[/red]")
         sys.exit(1)
     
-    data = toml.load(example_path)
+    data = json.loads(example_path.read_text())
     
     if "input_text" not in data:
         console.print(f"[red]Error: Example file missing 'input_text' field[/red]")
         sys.exit(1)
     
+    # expected_json can be either a dict or a JSON string in the file
+    expected_json = data.get("expected_json")
+    if expected_json and isinstance(expected_json, dict):
+        expected_json = json.dumps(expected_json)
+    
     return {
         "input_text": data["input_text"],
-        "expected_json": data.get("expected_json"),
+        "expected_json": expected_json,
         "additional_context": data.get("additional_context", "Extract details from the input. Only extract fields you can confidently identify from the input.")
     }
 
@@ -194,23 +198,28 @@ def load_example_set(example_set_name):
         console.print("\nAvailable example sets:")
         for example_dir in sorted(EXAMPLES_DIR.iterdir()):
             if example_dir.is_dir():
-                count = len(list(example_dir.glob("*.toml")))
+                count = len(list(example_dir.glob("*.json")))
                 if count > 0:
                     console.print(f"  - {example_dir.name} ({count} examples)")
         sys.exit(1)
     
     examples = []
-    for toml_file in sorted(examples_path.glob("*.toml")):
-        data = toml.load(toml_file)
+    for json_file in sorted(examples_path.glob("*.json")):
+        data = json.loads(json_file.read_text())
         
         if "input_text" not in data:
-            console.print(f"[yellow]Warning: Skipping {toml_file.name} (missing input_text)[/yellow]")
+            console.print(f"[yellow]Warning: Skipping {json_file.name} (missing input_text)[/yellow]")
             continue
         
+        # expected_json can be either a dict or a JSON string in the file
+        expected_json = data.get("expected_json")
+        if expected_json and isinstance(expected_json, dict):
+            expected_json = json.dumps(expected_json)
+        
         examples.append({
-            "name": toml_file.stem,
+            "name": json_file.stem,
             "input_text": data["input_text"],
-            "expected_json": data.get("expected_json"),
+            "expected_json": expected_json,
             "additional_context": data.get("additional_context", "Extract details from the input. Only extract fields you can confidently identify from the input.")
         })
     
@@ -251,8 +260,8 @@ Examples:
   # Test with piped input (reads from stdin)
   echo "Meeting tomorrow" | %(prog)s --program results.json --schema event
   
-  # Test with an example TOML file
-  %(prog)s --program results.json --schema event --example examples/event/conference.toml
+  # Test with an example JSON file
+  %(prog)s --program results.json --schema event --example examples/event/conference.json
   
   # Test all examples from a set
   %(prog)s --program results.json --schema event --example-set event
@@ -289,7 +298,7 @@ Examples:
     input_group.add_argument(
         "--example", "-e",
         type=str,
-        help="Path to example TOML file"
+        help="Path to example JSON file"
     )
     input_group.add_argument(
         "--example-set", "-E",
@@ -384,7 +393,7 @@ Examples:
         
     elif args.example:
         # Single example file
-        example = load_example_toml(args.example)
+        example = load_example_json(args.example)
         result = run_inference(
             program,
             schema_str,

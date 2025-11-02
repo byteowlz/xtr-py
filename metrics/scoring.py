@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
+import tomllib
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Dict, Union
 
 from jsonschema import Draft7Validator
@@ -11,12 +14,60 @@ from jsonschema import Draft7Validator
 
 JsonLike = Union[Dict, list, str, int, float, bool, None]
 
-EXTRA_FIELD_WEIGHT = 0.5
-BETA = 1.5
-BASE_PARSE_SCORE = 0.2
-BASE_SCHEMA_SCORE = 0.2
-FIELD_WEIGHT = 0.5
-COVERAGE_WEIGHT = 0.1
+
+@dataclass(frozen=True)
+class MetricsConfig:
+    """Configuration for evaluation metrics."""
+    extra_field_weight: float = 0.5
+    beta: float = 1.5
+    base_parse_score: float = 0.2
+    base_schema_score: float = 0.2
+    field_weight: float = 0.5
+    coverage_weight: float = 0.1
+
+    @classmethod
+    def from_config_file(cls, config_path: Path | None = None) -> "MetricsConfig":
+        """Load metrics config from TOML file."""
+        if config_path is None:
+            # Try standard XDG config location
+            xdg_config_home = os.environ.get("XDG_CONFIG_HOME")
+            if xdg_config_home:
+                config_path = Path(xdg_config_home) / "xtr" / "config.toml"
+            else:
+                config_path = Path.home() / ".config" / "xtr" / "config.toml"
+        
+        if not config_path.exists():
+            return cls()  # Return defaults
+        
+        try:
+            with open(config_path, "rb") as f:
+                config_data = tomllib.load(f)
+            
+            metrics_data = config_data.get("metrics", {})
+            return cls(
+                extra_field_weight=metrics_data.get("extra_field_weight", 0.5),
+                beta=metrics_data.get("beta", 1.5),
+                base_parse_score=metrics_data.get("base_parse_score", 0.2),
+                base_schema_score=metrics_data.get("base_schema_score", 0.2),
+                field_weight=metrics_data.get("field_weight", 0.5),
+                coverage_weight=metrics_data.get("coverage_weight", 0.1),
+            )
+        except Exception:
+            # If config loading fails, use defaults
+            return cls()
+
+
+# Default global config (can be overridden)
+_DEFAULT_CONFIG = MetricsConfig()
+
+
+# Legacy constants for backward compatibility
+EXTRA_FIELD_WEIGHT = _DEFAULT_CONFIG.extra_field_weight
+BETA = _DEFAULT_CONFIG.beta
+BASE_PARSE_SCORE = _DEFAULT_CONFIG.base_parse_score
+BASE_SCHEMA_SCORE = _DEFAULT_CONFIG.base_schema_score
+FIELD_WEIGHT = _DEFAULT_CONFIG.field_weight
+COVERAGE_WEIGHT = _DEFAULT_CONFIG.coverage_weight
 
 
 @dataclass(frozen=True)
@@ -74,9 +125,12 @@ def _f_beta(precision: float, recall: float, beta: float) -> float:
     return ((1 + beta_sq) * precision * recall) / denominator
 
 
-def precision_recall_metric(gold, pred, trace=None, pred_name=None, pred_trace=None):
+def precision_recall_metric(gold, pred, trace=None, pred_name=None, pred_trace=None, config: MetricsConfig | None = None):
     """Balanced metric encouraging both correctness and coverage from extraction models."""
     del trace, pred_name, pred_trace  # Unused callback parameters
+
+    if config is None:
+        config = _DEFAULT_CONFIG
 
     try:
         predicted_json = json.loads(pred.output_json.strip())
@@ -85,7 +139,7 @@ def precision_recall_metric(gold, pred, trace=None, pred_name=None, pred_trace=N
     except json.JSONDecodeError:
         return 0.0
 
-    score = BASE_PARSE_SCORE
+    score = config.base_parse_score
 
     validator = Draft7Validator(schema_json)
     errors = list(validator.iter_errors(predicted_json))
@@ -94,7 +148,7 @@ def precision_recall_metric(gold, pred, trace=None, pred_name=None, pred_trace=N
         # Allow partial credit for nearly valid outputs instead of harshly penalising.
         return max(0.1, score * 0.8)
 
-    score += BASE_SCHEMA_SCORE
+    score += config.base_schema_score
 
     if predicted_json == expected_json:
         return 1.0
@@ -110,13 +164,13 @@ def precision_recall_metric(gold, pred, trace=None, pred_name=None, pred_trace=N
 
     counts = _tally_fields(expected_fields, predicted_fields)
 
-    denom = counts.correct + counts.wrong + (EXTRA_FIELD_WEIGHT * counts.extra)
+    denom = counts.correct + counts.wrong + (config.extra_field_weight * counts.extra)
     precision = (counts.correct / denom) if denom > 0 else 0.0
     recall = counts.correct / counts.expected_total if counts.expected_total else 0.0
 
-    field_quality = _f_beta(precision, recall, beta=BETA)
+    field_quality = _f_beta(precision, recall, beta=config.beta)
     coverage_bonus = recall
 
-    final_score = score + (FIELD_WEIGHT * field_quality) + (COVERAGE_WEIGHT * coverage_bonus)
+    final_score = score + (config.field_weight * field_quality) + (config.coverage_weight * coverage_bonus)
     return min(final_score, 1.0)
 
